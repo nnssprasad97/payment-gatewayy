@@ -22,7 +22,7 @@ class PaymentGateway {
           <button data-test-id="close-modal-button" class="close-button">&times;</button>
           <iframe 
             data-test-id="payment-iframe"
-            src="http://localhost:3001/checkout.html?order_id=${this.options.orderId}&embedded=true"
+            src="http://localhost:3001/checkout?order_id=${this.options.orderId}&embedded=true"
             allow="payment"
           ></iframe>
         </div>
@@ -34,7 +34,7 @@ class PaymentGateway {
     // Event Listeners
     this.modal.querySelector('.close-button').addEventListener('click', () => this.close());
     this.modal.querySelector('.modal-overlay').addEventListener('click', (e) => {
-        if(e.target.classList.contains('modal-overlay')) this.close();
+      if (e.target.classList.contains('modal-overlay')) this.close();
     });
 
     window.addEventListener('message', this.handleMessage);
