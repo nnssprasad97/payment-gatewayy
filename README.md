@@ -1,6 +1,56 @@
 # Payment Gateway Async Processing
 
-This project simulates a payment gateway with a backend API, a merchant dashboard, and an embedded checkout widget.
+This is a production-grade payment gateway system built with microservices architecture, featuring comprehensive security, observability, and compliance capabilities.
+
+## 🌟 Features
+
+### Core Payment Processing
+- ✅ Payment creation with multiple methods (UPI, Card)
+- ✅ Payment capture workflow
+- ✅ Refund processing with partial refund support
+- ✅ Idempotency keys (24-hour cache, merchant-scoped)
+- ✅ Asynchronous job processing with BullMQ
+- ✅ Webhook delivery with HMAC signature verification
+
+### Enterprise Security
+- ✅ Database-backed API key authentication
+- ✅ Per-merchant rate limiting (100 req/15min)
+- ✅ Global IP-based rate limiting (500 req/15min)
+- ✅ Request correlation IDs for tracing
+- ✅ HMAC-SHA256 webhook signatures
+- ✅ Helmet security headers
+- ✅ CORS protection
+
+### Reliability & Scale
+- ✅ PostgreSQL connection pooling (max 20 connections)
+- ✅ Graceful shutdown with job draining
+- ✅ Webhook retry with exponential backoff (5 attempts)
+- ✅ Health check endpoints
+- ✅ Database transaction support
+
+### Observability
+- ✅ OpenTelemetry distributed tracing
+- ✅ Structured JSON logging (Winston)
+- ✅ Comprehensive audit logging
+- ✅ Request/response tracking
+- ✅ Error monitoring
+
+### Compliance & Audit
+- ✅ `audit_logs` table for all operations
+- ✅ Authentication event tracking
+- ✅ Payment operation logging
+- ✅ IP address and user agent tracking
+- ✅ SOC2/PCI-DSS compliance foundation
+
+### Developer Experience
+- ✅ Comprehensive error codes
+- ✅ Joi input validation
+- ✅ Centralized error handling
+- ✅ TypeScript type safety
+- ✅ Jest test suite (21+ tests)
+- ✅ Production deployment guide
+
+## Architecture
 
 ## Project Structure
 
