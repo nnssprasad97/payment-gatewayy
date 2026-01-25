@@ -1,0 +1,16 @@
+version: "1.0"
+setup:
+  - "cd payment-service && npm install"
+  - "cd sdk-service && npm install && npm run build"
+  - "cd merchant-dashboard && npm install --legacy-peer-deps && npm run build"
+  - "cd webhook-tester && npm install"
+start:
+  - "docker-compose up -d --build"
+test:
+  - "echo 'No specific test suite provided, running verification'"
+verify:
+  - "curl -f http://localhost:8000/api/v1/test/jobs/status || exit 1"
+  - "docker ps | grep payment_api"
+  - "docker ps | grep gateway_worker"
+shutdown:
+  - "docker-compose down"
