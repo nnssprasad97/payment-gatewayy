@@ -5,6 +5,7 @@ import { Queue } from 'bullmq';
 import { redisConnection } from '../config/redis';
 import { query } from '../config/db';
 import { AuthRequest } from '../middlewares/auth';
+import { auditLog } from '../utils/auditLog';
 
 const paymentQueue = new Queue('payment-queue', { connection: redisConnection });
 const refundQueue = new Queue('refund-queue', { connection: redisConnection });
@@ -88,6 +89,16 @@ export const createPayment = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(response);
 
+    // Audit log
+    await auditLog(req, {
+      merchantId,
+      action: 'payment.created',
+      resourceType: 'payment',
+      resourceId: paymentId,
+      details: { order_id, amount, currency, method },
+      status: 'success'
+    });
+
   } catch (error) {
     console.error('Create Payment Error:', error);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -115,6 +126,16 @@ export const capturePayment = async (req: AuthRequest, res: Response) => {
 
     const updatedPayment = { ...payment, captured: true, updated_at: new Date() }; // Approximation for response
     res.json(updatedPayment);
+
+    // Audit log
+    await auditLog(req, {
+      merchantId,
+      action: 'payment.captured',
+      resourceType: 'payment',
+      resourceId: paymentId,
+      details: { amount },
+      status: 'success'
+    });
 
   } catch (error) {
     res.status(500).json({ error: 'Internal Server Error' });
@@ -180,6 +201,16 @@ export const createRefund = async (req: AuthRequest, res: Response) => {
     await refundQueue.add('process-refund', { refundId });
 
     res.status(201).json(refund);
+
+    // Audit log
+    await auditLog(req, {
+      merchantId,
+      action: 'refund.created',
+      resourceType: 'refund',
+      resourceId: refundId,
+      details: { payment_id: paymentId, amount, reason },
+      status: 'success'
+    });
 
   } catch (error) {
     console.log(error);

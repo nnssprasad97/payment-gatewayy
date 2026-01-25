@@ -1,21 +1,33 @@
-// Copyright 2024 Payment Gateway
 import { Pool } from 'pg';
-import dotenv from 'dotenv';
+import { logger } from '../utils/logger';
 
-dotenv.config();
+// Create connection pool with production-ready configuration
+export const pool = new Pool({
+  host: process.env.DB_HOST || 'localhost',
+  port: parseInt(process.env.DB_PORT || '5432'),
+  database: process.env.DB_NAME || 'payment_gateway',
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || 'postgres',
+  max: 20, // Maximum pool size
+  idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
+  connectionTimeoutMillis: 2000, // Return error after 2 seconds if no connection available
+});
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+// Connection pool event handlers
+pool.on('connect', () => {
+  logger.info('Database connection established');
 });
 
 pool.on('error', (err) => {
-  console.error('Unexpected error on idle client', err);
+  logger.error('Unexpected database error:', err);
   process.exit(-1);
 });
 
-export const query = async (text: string, params?: any[]) => {
-  return pool.query(text, params);
+// Graceful shutdown
+export const closePool = async () => {
+  await pool.end();
+  logger.info('Database pool closed');
 };
 
-export default pool;
-
+// Query wrapper for easy migration
+export const query = (text: string, params?: any[]) => pool.query(text, params);

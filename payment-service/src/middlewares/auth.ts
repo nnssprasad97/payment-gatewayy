@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { query } from '../config/db';
 import { logger } from '../utils/logger';
+import { auditLog } from '../utils/auditLog';
 
 export interface AuthRequest extends Request {
   merchant: any;
@@ -13,6 +14,15 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
 
     if (!apiKey || !apiSecret) {
       logger.warn('Authentication failed: Missing credentials');
+
+      await auditLog(req, {
+        action: 'auth.failed',
+        resourceType: 'auth',
+        details: { reason: 'missing_credentials' },
+        status: 'failed',
+        errorMessage: 'Missing API credentials'
+      });
+
       return res.status(401).json({
         error: {
           code: 'AUTHENTICATION_ERROR',
@@ -29,6 +39,15 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
 
     if (result.rows.length === 0) {
       logger.warn(`Authentication failed: Invalid credentials for key ${apiKey}`);
+
+      await auditLog(req, {
+        action: 'auth.failed',
+        resourceType: 'auth',
+        details: { api_key: apiKey },
+        status: 'failed',
+        errorMessage: 'Invalid API credentials'
+      });
+
       return res.status(401).json({
         error: {
           code: 'AUTHENTICATION_ERROR',
@@ -37,10 +56,30 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       });
     }
 
-    (req as AuthRequest).merchant = result.rows[0];
+    const merchant = result.rows[0];
+    (req as AuthRequest).merchant = merchant;
+
+    // Audit successful authentication
+    await auditLog(req, {
+      merchantId: merchant.id,
+      action: 'auth.success',
+      resourceType: 'auth',
+      details: { merchant_email: merchant.email },
+      status: 'success'
+    });
+
     next();
   } catch (error) {
     logger.error('Authentication error:', error);
+
+    await auditLog(req, {
+      action: 'auth.error',
+      resourceType: 'auth',
+      details: {},
+      status: 'error',
+      errorMessage: 'Authentication system error'
+    });
+
     return res.status(500).json({
       error: {
         code: 'INTERNAL_SERVER_ERROR',
