@@ -3,6 +3,8 @@ import { authenticate } from '../middlewares/auth';
 import { createPayment, capturePayment, createRefund, getRefund } from '../controllers/paymentController';
 import { getWebhooks, retryWebhook, updateWebhookConfig, regenerateSecret } from '../controllers/webhookController';
 import { getJobStatus } from '../controllers/testController';
+import { validate } from '../middlewares/validate';
+import { createPaymentSchema, capturePaymentSchema, createRefundSchema, updateWebhookConfigSchema } from '../utils/validationSchemas';
 
 const router = Router();
 
@@ -10,13 +12,13 @@ const router = Router();
 router.get('/test/jobs/status', getJobStatus);
 
 // Authenticated Endpoints
-router.post('/payments', authenticate, createPayment);
-router.post('/payments/:paymentId/capture', authenticate, capturePayment);
-router.post('/payments/:paymentId/refunds', authenticate, createRefund);
+router.post('/payments', authenticate, validate(createPaymentSchema), createPayment);
+router.post('/payments/:paymentId/capture', authenticate, validate(capturePaymentSchema), capturePayment);
+router.post('/payments/:paymentId/refunds', authenticate, validate(createRefundSchema), createRefund);
 router.get('/refunds/:refundId', authenticate, getRefund);
 router.get('/webhooks', authenticate, getWebhooks);
 router.post('/webhooks/:webhookId/retry', authenticate, retryWebhook);
-router.put('/merchants/webhook', authenticate, updateWebhookConfig);
+router.put('/merchants/webhook', authenticate, validate(updateWebhookConfigSchema), updateWebhookConfig);
 router.post('/merchants/secret/regenerate', authenticate, regenerateSecret);
 
 export default router;
