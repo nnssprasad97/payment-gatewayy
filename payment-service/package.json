@@ -12,6 +12,11 @@
     "worker:prod": "node dist/worker.js"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.69.0",
+    "@opentelemetry/sdk-metrics": "^2.5.0",
+    "@opentelemetry/sdk-node": "^0.211.0",
+    "@opentelemetry/sdk-trace-node": "^2.5.0",
     "@types/axios": "^0.9.36",
     "axios": "^1.13.2",
     "bullmq": "^4.12.0",

@@ -1,12 +1,11 @@
-// Copyright 2024 Payment Gateway
+// Initialize OpenTelemetry first (before any other imports)
+import './config/tracing';
+
 import app from './app';
-import http from 'http';
+import { logger } from './utils/logger';
 
-const port = process.env.PORT || 8000;
+const PORT = process.env.PORT || 8000;
 
-const server = http.createServer(app);
-
-server.listen(port, () => {
-    console.log(`API Server listening on port ${port}`);
+app.listen(PORT, () => {
+    logger.info(`Payment service running on port ${PORT}`);
 });
-
