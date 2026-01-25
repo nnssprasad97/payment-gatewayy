@@ -59,6 +59,34 @@ All API requests must include the following headers:
 - `x-api-key`: Your API Key
 - `x-api-secret`: Your API Secret
 
+### Idempotency
+
+To prevent duplicate operations, include the `Idempotency-Key` header with a unique string in your `POST` requests.
+- **Scope**: Keys are scoped to the merchant and the specific key value.
+- **Behavior**: 
+    - If the key exists and is non-expired (24 hours), the cached response is returned without re-processing.
+    - If the key is new, the request is processed and the response is cached.
+
+### Testing
+
+#### Job Queue Status
+
+`GET /test/jobs/status`
+
+Returns the current state of the background job queues. No authentication required.
+
+**Response:**
+
+```json
+{
+  "pending": 5,
+  "processing": 2,
+  "completed": 100,
+  "failed": 0,
+  "worker_status": "running"
+}
+```
+
 ### Payments
 
 #### Create Payment
